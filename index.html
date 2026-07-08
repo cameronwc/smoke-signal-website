@@ -25,9 +25,16 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23060a0c'/><circle cx='50' cy='50' r='38' fill='none' stroke='%23E8571A' stroke-width='7' opacity='.32'/><circle cx='50' cy='50' r='22' fill='none' stroke='%23E8571A' stroke-width='8'/><circle cx='50' cy='50' r='10' fill='%23fb7a3c'/></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all';this.onload=null">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://buttondown.com;">
+    <!-- Analytics (cookieless): the funnel is pre-wired via track() in the main script
+         (Waitlist Modal Open -> Waitlist Submit -> Waitlist Success / Waitlist Error).
+         To enable: create a Plausible site for usesmokesignal.com, uncomment the script tag below,
+         and add https://plausible.io to both script-src and connect-src in the CSP above.
+    <script defer data-domain="usesmokesignal.com" src="https://plausible.io/js/script.js"></script>
+    -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -1386,9 +1393,10 @@ footer a:hover{color:var(--ember-bright)}
 })();
 </script>
 
-<!-- Hero raymarched ridgeline (three.js, CDN). Degrades to the CSS hero on no-WebGL / reduced-motion. -->
+<!-- Hero raymarched ridgeline (three.js, CDN). Degrades to the CSS hero on no-WebGL / reduced-motion.
+     Init is deferred to post-load idle so the module download + shader compile never compete with LCP. -->
 <script>
-(async function () {
+(function () {
     'use strict';
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var canvas = document.getElementById('hero-gl');
@@ -1400,6 +1408,7 @@ footer a:hover{color:var(--ember-bright)}
         if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
     } catch (e) { return; }
 
+    async function init() {
     var THREE;
     try {
         THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -1520,6 +1529,14 @@ footer a:hover{color:var(--ember-bright)}
         if (!document.hidden && running && !rafId) { last = performance.now(); rafId = requestAnimationFrame(tick); }
     });
     rafId = requestAnimationFrame(tick);
+    }
+
+    function schedule() {
+        if ('requestIdleCallback' in window) requestIdleCallback(init, { timeout: 2500 });
+        else setTimeout(init, 1200);
+    }
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
 })();
 </script>
 </body>
