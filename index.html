@@ -351,6 +351,12 @@ h1 .accent{color:var(--ember);text-shadow:0 0 44px rgba(232,87,26,.4)}
 .device-card p{color:var(--text-mid);font-size:.9rem;line-height:1.6}
 .device-tag{margin-top:auto;padding-top:1.25rem;color:var(--text-low)}
 
+/* ---------- STICKY MOBILE CTA ---------- */
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:200;display:none;align-items:center;gap:.6rem;padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom));background:rgba(6,10,12,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border)}
+.sticky-cta .btn-primary{flex:1;justify-content:center;padding:.85rem 1rem;transform:none}
+.sticky-dismiss{background:none;border:1px solid var(--border);border-radius:var(--radius);color:var(--text-mid);font-size:1.3rem;line-height:1;min-width:44px;min-height:44px;cursor:pointer;transition:color .2s,border-color .2s}
+.sticky-dismiss:hover{color:var(--text);border-color:var(--ridge-bright)}
+
 /* ---------- MODAL ---------- */
 .modal-overlay{display:none;position:fixed;inset:0;z-index:400;background:rgba(3,5,6,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);align-items:center;justify-content:center;padding:2rem}
 .modal-overlay.active{display:flex}
@@ -434,6 +440,7 @@ footer a:hover{color:var(--ember-bright)}
     .proof-row{gap:1.5rem}
     .modal{padding:2.25rem 1.5rem}
     .modal-form{flex-direction:column}
+    .sticky-cta.show{display:flex}
 }
 @media(max-width:480px){
     h1{font-size:clamp(2.6rem,12vw,3.25rem)}
@@ -996,6 +1003,12 @@ footer a:hover{color:var(--ember-bright)}
     </div>
 </section>
 
+<!-- ===================== STICKY MOBILE CTA ===================== -->
+<div class="sticky-cta" id="stickyCta">
+    <button type="button" class="btn-primary" onclick="openModal()">Get Notified at Launch</button>
+    <button type="button" class="sticky-dismiss" onclick="dismissStickyCta()" aria-label="Dismiss signup bar">&times;</button>
+</div>
+
 <!-- ===================== MODAL ===================== -->
 <div class="modal-overlay" id="comingSoonModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal frame modal-anim">
@@ -1213,6 +1226,32 @@ footer a:hover{color:var(--ember-bright)}
         });
     });
 
+    /* ---- Funnel events (no-op until a cookieless analytics script defines window.plausible) ---- */
+    function track(name) {
+        if (typeof window.plausible === 'function') window.plausible(name);
+    }
+
+    /* ---- Sticky mobile CTA ---- */
+    var stickyCta = document.getElementById('stickyCta');
+    var stickyDismissed = false;
+    try { stickyDismissed = sessionStorage.getItem('stickyCtaDismissed') === '1'; } catch (err) {}
+    window.dismissStickyCta = function () {
+        stickyDismissed = true;
+        try { sessionStorage.setItem('stickyCtaDismissed', '1'); } catch (err) {}
+        stickyCta.classList.remove('show');
+    };
+    if (stickyCta && !stickyDismissed) {
+        var heroCta = document.querySelector('.hero .btn-primary');
+        if (heroCta) {
+            new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting || stickyDismissed) stickyCta.classList.remove('show');
+                    else stickyCta.classList.add('show');
+                });
+            }, { threshold: 0 }).observe(heroCta);
+        }
+    }
+
     /* ---- Modal ---- */
     var lastFocus = null;
     window.openModal = function () {
@@ -1220,6 +1259,7 @@ footer a:hover{color:var(--ember-bright)}
         document.getElementById('comingSoonModal').classList.add('active');
         document.body.style.overflow = 'hidden';
         document.getElementById('notifyEmail').focus();
+        track('Waitlist Modal Open');
     };
     window.closeModal = function () {
         document.getElementById('comingSoonModal').classList.remove('active');
@@ -1230,8 +1270,26 @@ footer a:hover{color:var(--ember-bright)}
         if (e.target === this) closeModal();
     });
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') closeModal();
+        if (e.key === 'Escape') { closeModal(); return; }
+        /* focus trap while the dialog is open */
+        if (e.key !== 'Tab') return;
+        var overlay = document.getElementById('comingSoonModal');
+        if (!overlay.classList.contains('active')) return;
+        var focusables = Array.prototype.filter.call(
+            overlay.querySelectorAll('button, input, a[href]'),
+            function (el) { return el.offsetParent !== null && !el.disabled; }
+        );
+        if (!focusables.length) return;
+        var first = focusables[0], last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        else if (!overlay.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
     });
+
+    /* ---- #join deep link: FAQ/privacy CTAs open the waitlist directly ---- */
+    if (window.location.hash === '#join') {
+        setTimeout(function () { openModal(); }, 150);
+    }
 
     function isValidEmail(email) {
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -1251,6 +1309,7 @@ footer a:hover{color:var(--ember-bright)}
         }
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending...';
+        track('Waitlist Submit');
         fetch('https://buttondown.com/api/emails/embed-subscribe/smokesignal', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -1260,6 +1319,7 @@ footer a:hover{color:var(--ember-bright)}
                 document.getElementById('notifyForm').style.display = 'none';
                 document.querySelector('.modal-privacy').style.display = 'none';
                 document.getElementById('notifySuccess').style.display = 'block';
+                track('Waitlist Success');
             } else {
                 return res.text().then(function (body) { throw new Error(body || 'Subscription failed'); });
             }
@@ -1268,6 +1328,7 @@ footer a:hover{color:var(--ember-bright)}
             errorEl.style.display = 'block';
             submitBtn.disabled = false;
             submitBtn.textContent = 'Notify Me';
+            track('Waitlist Error');
         });
     };
 })();
