@@ -67,7 +67,7 @@ Marketing site for **Smoke Signal**, an off-grid group-communication product: br
 - **Life-safety disclaimer must never be weakened:** not a satellite messenger, does not contact 911, Group Alert reaches only group members in radio range
 - **Platforms: iOS and Android, both at launch.** iOS requirement is 18.2+; do not state an Android version number (none announced)
 - **Privacy-forward messaging:** no accounts, no cloud, no tracking, data stays on device
-- **No invented testimonials, review counts, or fake scarcity.** Photo placeholders stay clearly-labeled placeholders until real photos ship
+- **No invented testimonials, review counts, or fake scarcity.** Any new photo slots ship as clearly-labeled placeholders until real photos exist
 - Voice: confident, terse, outdoors-literate (bearings, contour intervals, ridgelines). Never tactical/prepper
 
 ## Pricing (announced; do not change without owner approval)
@@ -110,7 +110,6 @@ When copy or SKUs change, update all of:
 ## Known Issues / Backlog
 
 Track issues in Linear under the Smoke Signal team. Open items:
-- Founder + field-test photos are placeholders (owner will supply; unbranded sample-device photos exist but are not used)
 - Organization JSON-LD has no `sameAs` (needs confirmed social/GitHub profiles)
 - Plausible analytics ready but not enabled (needs account)
 - Store links replace waitlist CTAs at launch (see `.env.example`)

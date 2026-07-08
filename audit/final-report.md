@@ -69,13 +69,12 @@ Baseline: `audit/baseline.md` · Findings: `audit/findings.md` · Messaging: `au
 **Performance / A11y / Brand**
 - [x] LCP 1.1 s < 2.5 s; CLS 0.005 < 0.1; TBT 210 ms; Perf ≥ 95 and A11y 100 on every page
 - [x] Zero em dashes in rendered copy and meta/OG (en dashes retained only in numeric ranges, per your own usage)
-- [x] Voice outdoors-literate; no Meshtastic mention anywhere; no invented testimonials/scarcity; placeholders clearly labeled
+- [x] Voice outdoors-literate; no Meshtastic mention anywhere; no invented testimonials/scarcity; real founder + field-test photos in place (WebP, lazy, sized)
 
 ## Owner verification before merge (things only you can do)
 1. **Live waitlist test:** submit a real email on the deployed preview and confirm the Buttondown double-opt-in mail arrives (I verified request wiring and all UI states, not Buttondown's side)
-2. **Supply photos:** founder photo + field-test shots for the two labeled placeholders in `#field-test`
-3. **Rich Results Test:** run https://search.google.com/test/rich-results on the deployed `/` and `/faq.html` (requires a public URL; schema validates locally as JSON and follows the documented shapes)
-4. **OG preview:** paste the deployed URL into a Slack/iMessage/X composer to eyeball og-image rendering
+2. **Rich Results Test:** run https://search.google.com/test/rich-results on the deployed `/` and `/faq.html` (requires a public URL; schema validates locally as JSON and follows the documented shapes)
+3. **OG preview:** paste the deployed URL into a Slack/iMessage/X composer to eyeball og-image rendering
 
 ## Open decisions / backlog (not blocking)
 1. Organization `sameAs`: give me confirmed GitHub/social profile URLs and I'll add them
