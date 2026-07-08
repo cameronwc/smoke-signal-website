@@ -6,9 +6,9 @@ Context file for Claude instances working on this repo.
 
 ## Project Overview
 
-Marketing landing page for [Smoke Signal](https://github.com/cameronwc/smoke-signal), an iOS off-grid communication and navigation app. The site is a single static HTML file deployed to GitHub Pages.
+Marketing site for **Smoke Signal**, an off-grid group-communication product: branded LoRa mesh devices (Tag, Pocket, and kits) paired with an app for iOS and Android. Pre-launch; the site's one conversion goal is **email waitlist signups** (Buttondown, double opt-in). Static multi-page HTML deployed to GitHub Pages.
 
-**Live URL:** https://cameronwc.github.io/smoke-signal-website/
+**Live URL:** https://usesmokesignal.com/ (custom domain via `CNAME`)
 
 ---
 
@@ -16,10 +16,12 @@ Marketing landing page for [Smoke Signal](https://github.com/cameronwc/smoke-sig
 
 | Layer | Technology |
 |-------|-----------|
-| Markup | Single `index.html` — all HTML, CSS, and JS inline |
+| Markup | Static HTML pages; each page inlines its own CSS/JS. No bundler, no framework |
+| Hero visual | three.js 0.160 from jsdelivr, lazy-initialized after `load` + idle; degrades to CSS hero on reduced-motion / no WebGL / CDN blocked |
+| Waitlist | Buttondown embed-subscribe endpoint (`smokesignal` newsletter), POSTed from the modal in `index.html` |
+| Analytics | None enabled. `track()` funnel hooks are wired in `index.html`; a commented Plausible snippet in `<head>` enables them |
 | Hosting | GitHub Pages via GitHub Actions |
-| CI | `html-validate` + Lighthouse CI (accessibility ≥ 0.9, best-practices ≥ 0.9, SEO ≥ 0.9) |
-| Build step | None — static file, no bundler or framework |
+| CI | `html-validate` on all pages + Lighthouse CI (performance ≥ 0.85, accessibility / best-practices / SEO ≥ 0.9) |
 
 ---
 
@@ -27,145 +29,88 @@ Marketing landing page for [Smoke Signal](https://github.com/cameronwc/smoke-sig
 
 ```
 .
-├── index.html                          # Entire website (HTML + embedded CSS + JS)
-├── .env.example                        # Documented env vars for future features
-├── .gitignore
-├── .github/
-│   ├── dependabot.yml                  # Automated dependency scanning
-│   └── workflows/
-│       └── deploy.yml                  # Validate → Lighthouse → Deploy pipeline
-├── README.md
-└── CLAUDE.md                           # This file
+├── index.html                          # Landing page (hero, features, how-it-works, field report, devices, use cases)
+├── faq.html                            # FAQ with FAQPage JSON-LD (keep visible answers and schema in sync)
+├── privacy.html                        # Privacy policy
+├── field-notes/                        # Content/SEO section: field-test writeups + buyer education
+│   ├── index.html
+│   ├── how-far-does-off-grid-mesh-reach.html
+│   ├── the-two-device-rule.html
+│   └── do-you-need-a-license-for-off-grid-mesh.html
+├── robots.txt / sitemap.xml / llms.txt # Cross-referenced; update sitemap + llms.txt when pages change
+├── logo.png / og-image.png / icon.svg  # Brand assets (og-image is 1200x630)
+├── CNAME                               # usesmokesignal.com
+├── audit/                              # Pre-launch audit docs (baseline, findings, messaging, perf, final report)
+└── .github/workflows/deploy.yml        # Validate -> Lighthouse -> Deploy
 ```
 
 ---
 
 ## Workflow
 
-**All work must follow this process:**
-
-1. **Branch from `main`**
+1. **Branch from `main`** — naming: `fix/`, `feat/`, `chore/`, `docs/`
+2. **Edit pages directly** — CSS in each page's `<style>` block, JS at the bottom of `<body>`. No external CSS/JS files unless explicitly requested
+3. **Validate locally before committing:**
    ```bash
-   git checkout main && git pull origin main
-   git checkout -b <type>/<short-description>
+   npx html-validate index.html faq.html privacy.html field-notes/*.html
    ```
-   Branch naming: `fix/`, `feat/`, `chore/`, `docs/`
-
-2. **Make changes**
-   - Edit `index.html` directly — CSS goes in the `<style>` block, JS at the bottom
-   - No external CSS/JS files unless explicitly requested
-
-3. **Validate locally before committing**
-   ```bash
-   npx html-validate index.html
-   ```
-   All errors must be resolved. Common issues:
-   - Missing `type="button"` on non-submit `<button>` elements
-   - Inline `style` attributes — extract to CSS classes instead
-   - Heading hierarchy violations (no skipping levels)
-
-4. **Commit and push**
-   ```bash
-   git add <specific-files>
-   git commit -m "descriptive message"
-   git push -u origin <branch-name>
-   ```
-
-5. **Create a Pull Request against `main`**
-   ```bash
-   gh pr create --title "Short title" --body "Description of changes"
-   ```
-   CI runs `html-validate` and Lighthouse on every PR. All checks must pass before merge.
+4. **Commit, push, PR against `main`.** CI must pass before merge
 
 ---
 
-## CI Pipeline (`.github/workflows/deploy.yml`)
+## Content Rules (non-negotiable)
 
-| Job | Gate | What it checks |
-|-----|------|---------------|
-| `validate` | All pushes to main | `html-validate index.html` — structural HTML correctness |
-| `lighthouse` | All pushes to main | Lighthouse CI with axe audits — accessibility, best-practices, SEO all ≥ 0.9 |
-| `deploy` | After validate + lighthouse pass | Deploys to GitHub Pages |
+- **No mention of Meshtastic.** We do not have the legal right to use the name. Say "LoRa radio", "mesh radio", or "off-grid mesh" instead
+- **No em dashes anywhere** — body copy, `<title>`, meta descriptions, OG/Twitter tags, JSON-LD text. Use commas, colons, or periods. QA: `grep -c "—" <files>` must return 0 (en dashes in numeric ranges like "1.5–2 mi" are allowed)
+- **Range claims are conditional, always.** The only citable numbers are the field-tested ones: 1.5–2 mi peer to peer, 3.5–4+ mi with a relay, and they must appear with "terrain and line-of-sight dependent" (or equivalent). Never quote a bare range number
+- **The two-device rule must stay explicit.** Radios talk to radios; one device is useless alone. Merchandising is kit-first for this reason
+- **Life-safety disclaimer must never be weakened:** not a satellite messenger, does not contact 911, Group Alert reaches only group members in radio range
+- **Platforms: iOS and Android, both at launch.** iOS requirement is 18.2+; do not state an Android version number (none announced)
+- **Privacy-forward messaging:** no accounts, no cloud, no tracking, data stays on device
+- **No invented testimonials, review counts, or fake scarcity.** Photo placeholders stay clearly-labeled placeholders until real photos ship
+- Voice: confident, terse, outdoors-literate (bearings, contour intervals, ridgelines). Never tactical/prepper
 
-**Performance scoring is disabled** (`categories:performance=off`) — static single-page site, not worth gating on.
+## Pricing (announced; do not change without owner approval)
 
----
+| SKU | Price | Notes |
+|---|---|---|
+| Trail Leader Package | $360 | 3 Tags + 1 Pocket, "Most Popular", may cite "Save $136 vs. buying all four separately ($496)" |
+| Group Kit | $189 | 2 Tags, two-person starter; do NOT print a savings claim (only $9) |
+| Smoke Signal Tag | $99 | Texts through the phone app; no screen |
+| Smoke Signal Pocket | $199 | Adds built-in screen + dramatically longer range; never required for messaging |
 
-## Coding Conventions
-
-### HTML
-- Semantic elements: `<header>`, `<main>`, `<section>`, `<footer>`
-- All `<button>` elements need explicit `type` attribute
-- All `<img>` / `<svg>` need `alt` text or `aria-hidden="true"` if decorative
-- Heading order must not skip levels (`h1` → `h2` → `h3`, never `h1` → `h3`)
-
-### CSS
-- All styles live in the `<style>` block in `<head>`
-- Design tokens defined as CSS custom properties on `:root`
-- Dark theme by default (`--bg-primary: #0a0a0f`)
-- Accent color: `--accent: #f97316` (orange)
-- Responsive breakpoints: 768px (tablet), 480px (mobile)
-- Use `.class` selectors over element selectors where possible
-- No inline `style` attributes — html-validate will reject them
-
-### JavaScript
-- Minimal JS at bottom of `<body>` — mobile menu toggle, scroll animations, modal
-- No frameworks or build tools
-- IntersectionObserver for scroll-triggered animations
+All availability is pre-launch / waitlist. **No payment or deposit flows** without explicit owner approval.
 
 ---
 
-## Accessibility Requirements (Lighthouse Enforced)
+## Keep-in-sync checklist
 
-These are checked in CI and will fail the build:
+When copy or SKUs change, update all of:
+1. Visible page copy
+2. JSON-LD (index `@graph` Products/Offers; faq FAQPage answers must match visible answers verbatim-ish)
+3. `llms.txt`
+4. `sitemap.xml` lastmod (and entries, if pages were added)
 
-- **Color contrast**: All text must meet WCAG AA 4.5:1 ratio against its background. `--text-muted: #6b7280` is borderline on dark backgrounds — verify with WebAIM contrast checker before changing
-- **Heading order**: Sequential, no skipped levels
-- **Button/link labels**: `aria-label` must contain the visible text (WCAG 2.5.3 Label in Name)
-- **Landmark regions**: Content must be within landmark elements (`<main>`, `<nav>`, etc.)
-- **Decorative elements**: SVG icons and emoji used as decoration need `aria-hidden="true"`
+## Accessibility (CI-enforced, plus conventions)
 
----
+- Contrast tokens are pre-verified: `--text-mid`/`--text-low` are AA on `--bg`; reuse them instead of new grays
+- One `h1` per page; no skipped heading levels; landmarks (`<main>`, `<nav aria-label>`); skip link on every page
+- Every `<button>` has explicit `type`; decorative SVG gets `aria-hidden="true"`
+- The waitlist modal traps focus, closes on Esc/overlay, restores focus; keep it that way
+- `prefers-reduced-motion` disables reveal animations, counters, particles, and the WebGL hero
 
-## Content Rules
+## Performance
 
-- **No mention of Meshtastic** — legal constraint. Refer to "LoRa radio", "mesh radio", or "compatible LoRa device" instead
-- The app works with any BLE-compatible LoRa radio (SenseCAP T1000-E, Heltec, RAK, etc.)
-- Feature descriptions should match current app capabilities — reference the [smoke-signal repo](https://github.com/cameronwc/smoke-signal) README for source of truth
-- Privacy-forward messaging: no accounts, no cloud, data stays on device
-
----
-
-## Common Tasks
-
-### Adding a new feature card
-Feature cards are in the `.features-grid` section. Each card follows this template:
-```html
-<div class="feature-card">
-    <div class="feature-icon">ICON</div>
-    <h3>Title</h3>
-    <p>Description</p>
-</div>
-```
-
-### Updating the "How It Works" section
-Three-step flow in `.steps-grid`. Keep it to exactly 3 steps.
-
-### Running Lighthouse locally
-```bash
-npm install -g @lhci/cli
-lhci autorun --collect.staticDistDir=. \
-  --assert.preset=lighthouse:recommended \
-  --assert.assertions.categories:performance=off \
-  --assert.assertions.categories:accessibility=["error", {"minScore": 0.9}] \
-  --assert.assertions.categories:best-practices=["error", {"minScore": 0.9}] \
-  --assert.assertions.categories:seo=["error", {"minScore": 0.9}]
-```
+- Homepage budget: LCP < 2.5 s, CLS < 0.1, Lighthouse perf ≥ 95 local (CI gate 0.85)
+- three.js must never load before `window.load` + idle; fonts stay non-blocking
+- field-notes pages are dependency-free by design; keep them that way
 
 ---
 
 ## Known Issues / Backlog
 
-Track issues in [Linear](https://linear.app) under the Smoke Signal team with website-related labels. Key blockers:
-- Privacy policy page needed for App Store submission
-- App Store / TestFlight links are placeholder until app is published
+Track issues in Linear under the Smoke Signal team. Open items:
+- Founder + field-test photos are placeholders (owner will supply; unbranded sample-device photos exist but are not used)
+- Organization JSON-LD has no `sameAs` (needs confirmed social/GitHub profiles)
+- Plausible analytics ready but not enabled (needs account)
+- Store links replace waitlist CTAs at launch (see `.env.example`)
