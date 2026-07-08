@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Notes | Smoke Signal</title>
+    <meta name="description" content="Field-test writeups and buyer education on off-grid mesh communication: real range numbers, licensing, and how group mesh actually works.">
+    <meta name="theme-color" content="#060a0c">
+    <meta property="og:title" content="Field Notes | Smoke Signal">
+    <meta property="og:description" content="Field-test writeups and buyer education on off-grid mesh communication: real range numbers, licensing, and how group mesh actually works.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://usesmokesignal.com/field-notes/">
+    <meta property="og:site_name" content="Smoke Signal">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://usesmokesignal.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Smoke Signal: off-grid group communication for outdoor groups.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Field Notes | Smoke Signal">
+    <meta name="twitter:description" content="Field-test writeups and buyer education on off-grid mesh communication: real range numbers, licensing, and how group mesh actually works.">
+    <meta name="twitter:image" content="https://usesmokesignal.com/og-image.png">
+    <link rel="canonical" href="https://usesmokesignal.com/field-notes/">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23060a0c'/><circle cx='50' cy='50' r='38' fill='none' stroke='%23E8571A' stroke-width='7' opacity='.32'/><circle cx='50' cy='50' r='22' fill='none' stroke='%23E8571A' stroke-width='8'/><circle cx='50' cy='50' r='10' fill='%23fb7a3c'/></svg>">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                "@id": "https://usesmokesignal.com/field-notes/#page",
+                "name": "Field Notes | Smoke Signal",
+                "url": "https://usesmokesignal.com/field-notes/",
+                "description": "Field-test writeups and buyer education on off-grid mesh communication: real range numbers, licensing, and how group mesh actually works.",
+                "publisher": { "@id": "https://usesmokesignal.com/#organization" }
+            },
+            {
+                "@type": "Organization",
+                "@id": "https://usesmokesignal.com/#organization",
+                "name": "Smoke Signal",
+                "url": "https://usesmokesignal.com/",
+                "logo": "https://usesmokesignal.com/logo.png"
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://usesmokesignal.com/" },
+                    { "@type": "ListItem", "position": 2, "name": "Field Notes", "item": "https://usesmokesignal.com/field-notes/" }
+                ]
+            }
+        ]
+    }
+    </script>
+    <style>
+:root{--ember:#E8571A;--ember-bright:#fb7a3c;--bg:#060a0c;--surface:#0f1416;--surface-2:#141c20;--border:rgba(255,255,255,.08);--border-hi:rgba(232,87,26,.4);--ridge-bright:#31474f;--text:#F5F5F0;--text-mid:#a3b2b9;--text-low:#76878f;--font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;--radius:8px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased}
+::selection{background:var(--ember);color:var(--bg)}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--ember);color:var(--bg);padding:.5rem 1rem;z-index:500;font-weight:600}
+.skip-link:focus{left:0}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:1.05rem 2rem;border-bottom:1px solid var(--border)}
+.logo{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--mono);font-size:.85rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--text);text-decoration:none}
+.logo svg{color:var(--ember)}
+.nav-links{display:flex;gap:1.6rem}
+.nav-links a{color:var(--text-low);text-decoration:none;font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover,.nav-links a[aria-current]{color:var(--text)}
+main{max-width:720px;margin:0 auto;padding:4rem 1.5rem 5rem}
+.crumb{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ember-bright);margin-bottom:1.25rem}
+.crumb a{color:var(--ember-bright);text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+h1{font-size:clamp(1.9rem,5vw,2.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.12;margin-bottom:1rem}
+.meta{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--text-low);margin-bottom:2.5rem}
+h2{font-size:1.35rem;font-weight:700;letter-spacing:-.015em;margin:2.5rem 0 .9rem}
+p{color:var(--text-mid);margin-bottom:1.15rem}
+p strong{color:var(--text)}
+ul{color:var(--text-mid);margin:0 0 1.15rem 1.25rem}
+li{margin-bottom:.5rem}
+a{color:var(--ember-bright)}
+a:hover{color:var(--text)}
+.readout{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:1.4rem 1.6rem;margin:1.75rem 0;font-family:var(--mono);font-size:.8rem;line-height:2;color:var(--text-mid)}
+.readout b{color:var(--ember-bright);font-weight:500}
+.post-card{display:block;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:1.6rem 1.8rem;margin-bottom:1.1rem;text-decoration:none;transition:border-color .2s,transform .2s}
+.post-card:hover{border-color:var(--border-hi);transform:translateY(-3px)}
+.post-card h2{color:var(--text);font-size:1.15rem;margin:0 0 .45rem}
+.post-card p{color:var(--text-mid);font-size:.92rem;margin:0}
+.post-card .meta{margin:.8rem 0 0}
+.cta-box{border:1px solid var(--border-hi);background:var(--surface);border-radius:var(--radius);padding:1.6rem 1.8rem;margin-top:2.75rem}
+.cta-box p{margin-bottom:1rem}
+.related{margin-top:2.5rem}
+.btn-primary{display:inline-block;padding:.85rem 1.7rem;background:var(--ember);color:var(--bg);font-weight:600;font-size:.95rem;border-radius:var(--radius);text-decoration:none;transition:background .2s}
+.btn-primary:hover{background:var(--ember-bright);color:var(--bg)}
+footer{border-top:1px solid var(--border);padding:2.5rem 2rem;color:var(--text-low);font-size:.85rem}
+.footer-inner{max-width:720px;margin:0 auto}
+.safety-note{padding:1.1rem 1.4rem;border-left:2px solid var(--ember);background:var(--surface);border-radius:0 var(--radius) var(--radius) 0;color:var(--text-mid);font-size:.85rem;margin-bottom:1.5rem}
+.footer-links{display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.footer-links a{color:var(--text-mid);text-decoration:none}
+.footer-links a:hover{color:var(--ember-bright)}
+@media(max-width:600px){nav{padding:.9rem 1.25rem}.nav-links{gap:1rem}}
+    </style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<nav aria-label="Main navigation">
+    <a href="../" class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6" opacity="0.32"/><circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="2.9" fill="#fb7a3c"/></svg> Smoke Signal</a>
+    <div class="nav-links">
+        <a href="../">Home</a>
+        <a href="./" aria-current="page">Field Notes</a>
+        <a href="../faq.html">FAQ</a>
+    </div>
+</nav>
+
+<main id="main-content">
+    <h1>Field Notes</h1>
+    <p class="meta">REAL TERRAIN &middot; REAL NUMBERS &middot; NO MARKETING WEATHER</p>
+
+    <a class="post-card" href="how-far-does-off-grid-mesh-reach.html">
+        <h2>How far does off-grid mesh actually reach?</h2>
+        <p>Measured numbers from SoCal chaparral field tests, why range compounds with every device, and how to read any vendor's range claim.</p>
+        <p class="meta">FIELD TEST &middot; JUL 2026</p>
+    </a>
+    <a class="post-card" href="the-two-device-rule.html">
+        <h2>The two-device rule: why off-grid comms only work in pairs</h2>
+        <p>Radios talk to radios. Why one mesh device is a paperweight, and how every device you add extends the whole group's range.</p>
+        <p class="meta">BUYER EDUCATION &middot; JUL 2026</p>
+    </a>
+    <a class="post-card" href="do-you-need-a-license-for-off-grid-mesh.html">
+        <h2>Do you need a license for off-grid mesh texting?</h2>
+        <p>In the US, no. What the license-free 915 MHz band is, how it differs from ham and GMRS, and what changes when you travel.</p>
+        <p class="meta">BUYER EDUCATION &middot; JUL 2026</p>
+    </a>
+
+    <div class="cta-box">
+        <p><strong>Smoke Signal is coming soon for iOS and Android.</strong> Join the waitlist and we will email you at launch.</p>
+        <a href="../#join" class="btn-primary">Get Notified at Launch</a>
+    </div>
+</main>
+
+<footer>
+    <div class="footer-inner">
+        <p class="safety-note">Smoke Signal is not a satellite messenger and does not contact emergency services (911). Group Alert reaches only group members within radio range. For life-threatening emergencies, carry a satellite communicator or ensure cell coverage.</p>
+        <div class="footer-links">
+            <a href="../">Home</a>
+            <a href="./">Field Notes</a>
+            <a href="../faq.html">FAQ</a>
+            <a href="../privacy.html">Privacy Policy</a>
+            <a href="../#join">Join the Waitlist</a>
+        </div>
+        <p>Smoke Signal &copy; 2026 &middot; Built for the backcountry.</p>
+    </div>
+</footer>
+</body>
+</html>

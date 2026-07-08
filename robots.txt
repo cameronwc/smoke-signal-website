@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-# AI search / retrieval / user-fetch (citations) — allow
+# AI search / retrieval / user-fetch (citations): allow
 User-agent: OAI-SearchBot
 Allow: /
 User-agent: ChatGPT-User
@@ -15,7 +15,7 @@ Allow: /
 User-agent: Perplexity-User
 Allow: /
 
-# AI training — allow (we want recall)
+# AI training: allow (we want recall)
 User-agent: GPTBot
 Allow: /
 User-agent: ClaudeBot

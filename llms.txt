@@ -1,10 +1,10 @@
 # Smoke Signal
 
-> Smoke Signal is an off-grid group-communication system — a small LoRa mesh device paired with an iPhone app — that lets an outdoor group text each other and see everyone on a live map with no cell service, no internet, and no monthly fee.
+> Smoke Signal is an off-grid group-communication system, a small LoRa mesh device paired with an app for iOS and Android, that lets an outdoor group text each other and see everyone on a live map with no cell service, no internet, and no monthly fee.
 
 ## What it is
 
-- A product, not just an app: a branded Smoke Signal device plus the iOS app, sold together.
+- A product, not just an app: a branded Smoke Signal device plus the app for iOS and Android, sold together.
 - Built for non-technical outdoor groups: hiking, hunting, backcountry skiing, paddling, overlanding, and festivals.
 - Each person carries a device; the devices relay for one another, so messages and locations reach the whole group even beyond direct range.
 
@@ -12,12 +12,24 @@
 
 - **No subscription, no monthly fees.** One-time purchase. Unlike satellite messengers (e.g. Garmin inReach), there is no per-message charge and no service plan.
 - **Works with zero cell service or wifi.** Messaging, the live group map, and offline maps all work fully off the grid.
+- **You need two or more devices.** Radios talk to radios, so one device alone has nobody to talk to. Kits ship pre-paired for the whole group.
+- **Field-tested range.** In SoCal chaparral field tests: 1.5 to 2 miles peer to peer in broken terrain, 3.5 to 4+ miles with a relay device on high ground. Range is terrain and line-of-sight dependent, and every added device extends the mesh.
+- **A Tag texts through the phone app.** The $99 Tag needs no screen of its own; a Pocket ($199) adds a built-in screen and dramatically longer range but is never required for messaging.
 - **Private by design.** Messages and locations stay on your devices, encrypted; there are no accounts, no cloud, and no tracking.
+- **No license required in the US.** Devices use the license-free 915 MHz ISM band within its power limits. Rules differ outside the US.
 - **Not a safety or emergency device.** Smoke Signal is not a satellite messenger and does not contact emergency services (911). Its Group Alert feature reaches only group members within radio range. For life-threatening emergencies, carry a satellite communicator or ensure cell coverage.
-- **Status: pre-launch.** Coming soon for iOS — join the waitlist to be notified. Planned devices: Smoke Signal Tag ($99) and Smoke Signal Pocket ($199), plus group kits.
+- **Status: pre-launch.** Coming soon for iOS and Android; join the waitlist to be notified.
+
+## Devices and pricing (announced, pre-launch)
+
+- **Trail Leader Package: $360.** 3 Tags + 1 Pocket, pre-paired. The most popular configuration; saves $136 vs. buying all four separately ($496).
+- **Group Kit: $189.** 2 Tags, pre-paired. A two-person starter.
+- **Smoke Signal Tag: $99.** Pocketable, clip-on; puts you on the group map and texts through the phone app.
+- **Smoke Signal Pocket: $199.** Built-in screen and dramatically longer range; message and trigger Group Alert without a phone.
 
 ## Pages
 
-- [Home](https://usesmokesignal.com/): what it is, features, how it works, devices, use cases.
-- [FAQ](https://usesmokesignal.com/faq.html): how it works without cell service, what you need, range, privacy, pricing, and how it differs from a satellite messenger.
+- [Home](https://usesmokesignal.com/): what it is, features, how it works, founder field report, devices, use cases.
+- [FAQ](https://usesmokesignal.com/faq.html): how it works without cell service, what you need, range, licensing, privacy, pricing, and how it differs from a satellite messenger.
 - [Privacy Policy](https://usesmokesignal.com/privacy.html): on-device data, no accounts, no cloud.
+- [Field Notes](https://usesmokesignal.com/field-notes/): field-test writeups and buyer education on off-grid mesh communication.
