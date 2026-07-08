@@ -377,12 +377,16 @@ h1 .accent{color:var(--ember);text-shadow:0 0 44px rgba(232,87,26,.4)}
 
 /* ---------- FOUNDER + FIELD TEST ---------- */
 .founder-grid{display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:2.5rem;align-items:start;margin-bottom:2.5rem}
-.founder-photo{aspect-ratio:4/5;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;text-align:center;background:repeating-linear-gradient(-45deg,var(--surface),var(--surface) 14px,var(--surface-2) 14px,var(--surface-2) 15px)}
-.photo-placeholder{color:var(--text-low);line-height:2}
+.founder-photo{margin:0;border-radius:var(--radius)}
+.founder-photo img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:var(--radius)}
+.photo-caption{display:block;padding:.7rem .9rem;border-top:1px solid var(--border)}
 .founder-story p{color:var(--text-mid);font-size:1.05rem;line-height:1.75;margin-bottom:1.25rem;max-width:640px}
 .founder-story p:first-child{color:var(--text);font-size:1.15rem}
 .founder-sign{display:block;padding-top:.25rem}
-.field-report{padding:2rem 2.1rem;border-radius:var(--radius)}
+.field-report{padding:2rem 2.1rem;border-radius:var(--radius);display:grid;grid-template-columns:minmax(200px,280px) 1fr;gap:2.25rem;align-items:start}
+.field-photo{margin:0}
+.field-photo img{display:block;width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--border)}
+.field-photo .photo-caption{border-top:none;padding:.7rem 0 0}
 .field-readout{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin:1.5rem 0}
 .field-readout>div{border-left:2px solid var(--ember);padding-left:1rem}
 .field-readout .mono-label{display:block;color:var(--text-low);margin-bottom:.4rem}
@@ -487,7 +491,9 @@ footer a:hover{color:var(--ember-bright)}
     .steps,.use-cases,.devices-addons{grid-template-columns:1fr}
     .devices-kits{grid-template-columns:1fr}
     .founder-grid{grid-template-columns:1fr;gap:1.75rem}
-    .founder-photo{max-width:320px;aspect-ratio:4/3}
+    .founder-photo{max-width:320px}
+    .field-report{grid-template-columns:1fr}
+    .field-photo{max-width:320px}
     .field-readout{grid-template-columns:repeat(2,1fr)}
     .callout{padding:1.5rem 1.35rem}
     .stats{grid-template-columns:repeat(2,1fr)}
@@ -855,9 +861,10 @@ footer a:hover{color:var(--ember-bright)}
     <h2 class="reveal">A Year of Building</h2>
 
     <div class="founder-grid reveal">
-        <div class="founder-photo frame" role="img" aria-label="Placeholder for a photo of founder Cameron Cooper field-testing Smoke Signal devices">
-            <span class="photo-placeholder mono-label">Photo<br>Founder, field testing<br>Coming soon</span>
-        </div>
+        <figure class="founder-photo frame">
+            <img src="img/founder-cameron-vinicunca.webp" alt="Cameron Cooper, founder of Smoke Signal, in a fleece and cap beside the Vinicunca summit sign" width="800" height="800" loading="lazy" decoding="async">
+            <figcaption class="photo-caption mono-meta">VINICUNCA, PERU &middot; 5,036 M</figcaption>
+        </figure>
         <div class="founder-story">
             <p>I'm Cameron Cooper. I spent the last year building Smoke Signal because keeping a group together off-grid shouldn't require sourcing radio boards and flashing firmware the night before a trip.</p>
             <p>I built the app I wanted on the trail, then paired it with hardware that works out of the box. Every release gets tested the same way: real devices, real terrain, in the SoCal chaparral where ridges block line of sight and canyons eat signal.</p>
@@ -866,14 +873,20 @@ footer a:hover{color:var(--ember-bright)}
     </div>
 
     <div class="field-report frame reveal">
-        <span class="spec-title mono-label">What the field tests actually show</span>
-        <div class="field-readout">
-            <div><span class="mono-label">Peer to peer</span><b>1.5&ndash;2 MI</b><p>Between two devices in broken terrain.</p></div>
-            <div><span class="mono-label">With a relay</span><b>3.5&ndash;4+ MI</b><p>One device on high ground relaying for the group.</p></div>
-            <div><span class="mono-label">Conditions</span><b>TERRAIN + LOS</b><p>Line of sight stretches these numbers. Canyons cut them.</p></div>
-            <div><span class="mono-label">Test site</span><b>SOCAL CHAPARRAL</b><p>Ridgelines, drainages, and dense brush.</p></div>
+        <figure class="field-photo">
+            <img src="img/field-test-device-pack.webp" alt="Clear-cased mesh radio test device clipped to a backpack strap, dry chaparral brush in the background" width="900" height="1200" loading="lazy" decoding="async">
+            <figcaption class="photo-caption mono-meta">TEST DEVICE ON PACK &middot; SOCAL CHAPARRAL</figcaption>
+        </figure>
+        <div class="field-copy">
+            <span class="spec-title mono-label">What the field tests actually show</span>
+            <div class="field-readout">
+                <div><span class="mono-label">Peer to peer</span><b>1.5&ndash;2 MI</b><p>Between two devices in broken terrain.</p></div>
+                <div><span class="mono-label">With a relay</span><b>3.5&ndash;4+ MI</b><p>One device on high ground relaying for the group.</p></div>
+                <div><span class="mono-label">Conditions</span><b>TERRAIN + LOS</b><p>Line of sight stretches these numbers. Canyons cut them.</p></div>
+                <div><span class="mono-label">Test site</span><b>SOCAL CHAPARRAL</b><p>Ridgelines, drainages, and dense brush.</p></div>
+            </div>
+            <p class="field-caveat">Treat any fixed range number with suspicion, including ours. Range depends on terrain and line of sight, and every device you add extends the mesh. Test with your group before you depend on it.</p>
         </div>
-        <p class="field-caveat">Treat any fixed range number with suspicion, including ours. Range depends on terrain and line of sight, and every device you add extends the mesh. Test with your group before you depend on it.</p>
     </div>
 
     <div class="section-cta reveal">
