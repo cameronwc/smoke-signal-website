@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smoke Signal — hero concept previews</title>
+<style>
+  :root{ --accent:#f97316; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; background:#06090c; color:#e8eaed; font-family:ui-monospace,Menlo,monospace; overflow:hidden; }
+  #gl{ position:fixed; inset:0; width:100vw; height:100vh; display:block; }
+  .veil{ position:fixed; inset:0; pointer-events:none; z-index:1;
+    background:radial-gradient(ellipse 78% 62% at 50% 40%,transparent 30%,rgba(6,9,12,.5) 82%),
+               linear-gradient(to bottom,rgba(6,9,12,.35) 0%,transparent 26%,transparent 55%,rgba(6,9,12,.92) 100%); }
+  .hero{ position:fixed; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; pointer-events:none; }
+  .hero h1{ font-family:Inter,system-ui,sans-serif; font-weight:800; font-size:clamp(2.4rem,7vw,5.2rem); line-height:1.02; letter-spacing:-.02em; }
+  .hero h1 .b{ color:var(--accent); }
+  .hero p{ margin-top:1.4rem; color:#aab2b8; font-family:Inter,system-ui,sans-serif; font-size:1.1rem; max-width:34rem; }
+  .bar{ position:fixed; top:0; left:0; right:0; z-index:3; display:flex; gap:.5rem; align-items:center; padding:.8rem 1rem;
+    background:linear-gradient(to bottom,rgba(6,9,12,.85),transparent); }
+  .bar button{ font:600 12px ui-monospace,monospace; letter-spacing:.06em; text-transform:uppercase; color:#cbd2d8;
+    background:rgba(20,26,30,.7); border:1px solid #2a333a; border-radius:8px; padding:.5rem .8rem; cursor:pointer; }
+  .bar button.on{ color:#06090c; background:var(--accent); border-color:var(--accent); }
+  .cap{ margin-left:auto; color:#7d868d; font-size:12px; max-width:52vw; text-align:right; }
+  .peerlbl{ position:fixed; z-index:2; pointer-events:none; font:600 11px ui-monospace,monospace; letter-spacing:.08em; white-space:nowrap; text-shadow:0 1px 3px #000; transform:translateY(-50%); }
+  .peerlbl b{ color:#e8eaed; font-weight:600; }
+  .peerlbl s{ color:var(--accent); text-decoration:none; margin-left:.35em; }
+  .peerlbl i{ display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--accent); box-shadow:0 0 6px var(--accent); margin-right:5px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="veil"></div>
+<div class="hero">
+  <h1>Your Group.<br><span class="b">Always Connected.</span></h1>
+  <p>Encrypted mesh communication for the backcountry. No cell towers. No cloud.</p>
+</div>
+<div class="bar">
+  <button type="button" data-c="1" class="on">1 · Mesh Relay</button>
+  <button type="button" data-c="2">2 · Signal Bloom</button>
+  <button type="button" data-c="3">3 · Topo Ping</button>
+  <button type="button" data-c="0">Text only</button>
+  <span class="cap" id="cap"></span>
+</div>
+<script>
+(function(){
+'use strict';
+var canvas = document.getElementById('gl');
+var gl = canvas.getContext('webgl2', {antialias:true, alpha:false, powerPreference:'high-performance'});
+if(!gl){ document.getElementById('cap').textContent = 'WebGL unavailable'; return; }
+gl.clearColor(0.023,0.035,0.047,1); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); // additive
+
+function mkProg(v,f){
+  function sh(t,s){ var o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o);
+    if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){ console.error(gl.getShaderInfoLog(o)); return null; } return o; }
+  var vs=sh(gl.VERTEX_SHADER,v), fs=sh(gl.FRAGMENT_SHADER,f); if(!vs||!fs) return null;
+  var p=gl.createProgram(); gl.attachShader(p,vs); gl.attachShader(p,fs); gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){ console.error(gl.getProgramInfoLog(p)); return null; } return p;
+}
+var W=1,H=1,aspect=1, DPR=Math.min(2, window.devicePixelRatio||1);
+function resize(){ var w=canvas.clientWidth,h=canvas.clientHeight; if(!w||!h)return;
+  W=Math.round(w*DPR); H=Math.round(h*DPR); canvas.width=W; canvas.height=H; gl.viewport(0,0,W,H); aspect=W/H; }
+window.addEventListener('resize', resize, {passive:true});
+
+// shared point sprite fragment (radial glow)
+var PT_FRAG = 'precision highp float; varying vec3 vCol; varying float vA;'+
+  'void main(){ vec2 uv=gl_PointCoord-0.5; float d=length(uv); if(d>0.5) discard;'+
+  ' float g=pow(smoothstep(0.5,0.0,d),1.6); gl_FragColor=vec4(vCol*g,g*vA); }';
+
+var mouse={x:0,y:0,tx:0,ty:0};
+canvas.addEventListener('pointermove',function(e){ var r=canvas.getBoundingClientRect();
+  mouse.tx=((e.clientX-r.left)/r.width*2-1)*aspect; mouse.ty=-((e.clientY-r.top)/r.height*2-1); },{passive:true});
+
+/* ---------------- Concept 1: Mesh Relay ---------------- */
+var C1=(function(){
+  var N=82, nodes=[], seed=1234;
+  function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }
+  for(var i=0;i<N;i++) nodes.push({bx:(rnd()*2-1)*1.72,by:(rnd()*2-1)*0.96,px:rnd()*6.28,py:rnd()*6.28,sp:0.25+rnd()*0.3,s:0.6+rnd()*0.6,flare:0,x:0,y:0});
+  // fixed mesh topology: connect each node to its K nearest neighbours (undirected, deduped)
+  var K=5, edges=[], adj=[], ekey={};
+  for(i=0;i<N;i++) adj.push([]);
+  for(i=0;i<N;i++){ var ds=[]; for(var j=0;j<N;j++) if(j!==i){var dx=nodes[i].bx-nodes[j].bx,dy=nodes[i].by-nodes[j].by; ds.push([dx*dx+dy*dy,j]);}
+    ds.sort(function(a,b){return a[0]-b[0];});
+    for(var kk=0;kk<K;kk++){ var jn=ds[kk][1]; var key=Math.min(i,jn)+'_'+Math.max(i,jn);
+      if(!ekey[key]){ ekey[key]=edges.length; edges.push([i,jn]); adj[i].push(jn); adj[jn].push(i); } } }
+  // relay routes: walk the graph greedily to cross the field (multi-hop, no revisits)
+  function route(start,dir){ var path=[start],used={}; used[start]=1; var cur=start;
+    for(var h=0;h<9;h++){ var best=-1,bs=-1e9; for(var q=0;q<adj[cur].length;q++){var o=adj[cur][q]; if(used[o])continue; var score=(nodes[o].bx-nodes[cur].bx)*dir + (rnd()-0.5)*0.2; if(score>bs){bs=score;best=o;}} if(best<0)break; path.push(best); used[best]=1; cur=best; } return path; }
+  var routes=[route(2,1),route(9,1),route(N-4,-1),route(20,1),route(35,-1)].filter(function(r){return r.length>4;});
+  // named peers (echo the app's live group map), one per angular sector, on the outer ring
+  var PEERNAMES=[['MAYA','0.4 MI'],['RIO','0.9 MI'],['ALEX','0.6 MI'],['NOVA','1.2 MI'],['FINN','0.3 MI'],['SAGE','1.5 MI']];
+  var named=[], usedN={}, RR=0.5;
+  for(var sct=0;sct<PEERNAMES.length;sct++){ var lo=sct/PEERNAMES.length*6.2831-3.1416, hi=(sct+1)/PEERNAMES.length*6.2831-3.1416, best=-1, bd=-1;
+    for(var pi=0;pi<N;pi++){ if(usedN[pi])continue; var ang=Math.atan2(nodes[pi].by,nodes[pi].bx); if(ang>=lo&&ang<hi){ var rad=Math.hypot(nodes[pi].bx*0.8,nodes[pi].by); if(rad>bd){bd=rad;best=pi;} } }
+    if(best>=0){ usedN[best]=1; nodes[best].nm=PEERNAMES[sct][0]; nodes[best].ds=PEERNAMES[sct][1]; nodes[best].s*=1.5; named.push(best); } }
+  var labels=[];
+  var ripples=[]; var routeSeg=[]; for(var rr=0;rr<routes.length;rr++) routeSeg.push(-1);
+  var lineProg, nodeProg, pkProg, ringProg, lineBuf, nodeBuf, pkBuf, ringBuf, uS;
+  function init(){
+    lineProg=mkProg('attribute vec3 aPos;uniform vec2 uS;varying vec3 vCol;varying float vA;void main(){vA=aPos.z;vCol=mix(vec3(0.78,0.4,0.2),vec3(1.0,0.66,0.34),step(0.75,aPos.z));gl_Position=vec4(aPos.x*uS.x,aPos.y*uS.y,0.,1.);}',
+      'precision highp float;varying vec3 vCol;varying float vA;void main(){gl_FragColor=vec4(vCol*vA,vA);}');
+    nodeProg=mkProg('attribute vec2 aPos;attribute vec2 aSB;uniform vec2 uS;uniform float uDPR;varying vec3 vCol;varying float vA;void main(){float fl=aSB.y;vA=0.55+fl;vCol=mix(vec3(0.95,0.5,0.2),vec3(1.0,0.85,0.55),fl);gl_Position=vec4(aPos.x*uS.x,aPos.y*uS.y,0.,1.);gl_PointSize=aSB.x*(9.0+fl*10.0)*uDPR;}',PT_FRAG);
+    pkProg=mkProg('attribute vec2 aPos;uniform vec2 uS;uniform float uDPR;varying vec3 vCol;varying float vA;void main(){vA=1.3;vCol=vec3(1.0,0.9,0.65);gl_Position=vec4(aPos.x*uS.x,aPos.y*uS.y,0.,1.);gl_PointSize=15.0*uDPR;}',PT_FRAG);
+    ringProg=mkProg('attribute vec2 aPos;attribute float aAge;uniform vec2 uS;uniform float uDPR;varying float vAge;void main(){vAge=aAge;gl_Position=vec4(aPos.x*uS.x,aPos.y*uS.y,0.,1.);gl_PointSize=(12.0+aAge*80.0)*uDPR;}',
+      'precision highp float;varying float vAge;void main(){float d=length(gl_PointCoord-0.5)*2.0;if(d>1.0)discard;float ring=exp(-pow((d-0.82)/0.16,2.0));float fade=1.0-vAge;gl_FragColor=vec4(vec3(1.0,0.62,0.3)*ring*fade,ring*fade*0.8);}');
+    lineBuf=gl.createBuffer(); nodeBuf=gl.createBuffer(); pkBuf=gl.createBuffer(); ringBuf=gl.createBuffer();
+    for(var q=0;q<named.length;q++){ var d=document.createElement('div'); d.className='peerlbl'; d.style.display='none';
+      d.innerHTML='<i></i><b>'+nodes[named[q]].nm+'</b><s>'+nodes[named[q]].ds+'</s>'; document.body.appendChild(d); labels.push(d); }
+  }
+  var prevT=0;
+  function frame(t){
+    uS=[1/aspect,1]; var dt=Math.min(0.05,t-prevT); prevT=t;
+    var i,mx=mouse.x,my=mouse.y;
+    for(i=0;i<N;i++){var n=nodes[i]; n.x=n.bx+Math.sin(t*n.sp+n.px)*0.05+mx*0.05*(0.4+n.s*0.25); n.y=n.by+Math.cos(t*n.sp*0.9+n.py)*0.05+my*0.05*(0.4+n.s*0.25); n.flare=Math.max(0,n.flare-dt*2.2);}
+    // packets advance along routes; trigger flare + ripple on arrival at each node
+    var pk=[]; var litEdge={};
+    for(var r=0;r<routes.length;r++){ var R=routes[r]; var span=R.length-1; var pp=((t*0.28+r*0.37)%1)*span; var seg=Math.floor(pp), f=pp-seg; if(seg>=span){continue;}
+      var A=nodes[R[seg]],Bn=nodes[R[seg+1]]; pk.push(A.x+(Bn.x-A.x)*f, A.y+(Bn.y-A.y)*f);
+      litEdge[Math.min(R[seg],R[seg+1])+'_'+Math.max(R[seg],R[seg+1])]=1;
+      if(seg!==routeSeg[r]){ routeSeg[r]=seg; var hn=nodes[R[seg]]; hn.flare=1.0; ripples.push({x:R[seg],y:0,age:0}); if(ripples.length>40)ripples.shift(); } }
+    // age ripples
+    for(i=ripples.length-1;i>=0;i--){ ripples[i].age+=dt*1.1; if(ripples[i].age>=1)ripples.splice(i,1); }
+    // build mesh line verts (endpoints follow nodes; lit edges brighter)
+    var lv=[]; for(i=0;i<edges.length;i++){ var e=edges[i], a=nodes[e[0]], b=nodes[e[1]]; var key=Math.min(e[0],e[1])+'_'+Math.max(e[0],e[1]); var al=litEdge[key]?1.0:0.5; lv.push(a.x,a.y,al,b.x,b.y,al); }
+    // radio-range rings around named peers (overlapping coverage = why the mesh links form)
+    var SEG=72; for(var g=0;g<named.length;g++){ var nn=nodes[named[g]]; var pxr=nn.x+RR, pyr=nn.y;
+      for(var sgi=1;sgi<=SEG;sgi++){ var an=sgi/SEG*6.2831, cxr=nn.x+Math.cos(an)*RR, cyr=nn.y+Math.sin(an)*RR;
+        var dash=(sgi%2===0)?0.34:0.12; lv.push(pxr,pyr,dash,cxr,cyr,dash); pxr=cxr; pyr=cyr; } }
+    gl.viewport(0,0,W,H); gl.clear(gl.COLOR_BUFFER_BIT);
+    // lines (draw lit ones effectively brighter via additive overlap through step-color)
+    gl.useProgram(lineProg); gl.uniform2f(gl.getUniformLocation(lineProg,'uS'),uS[0],uS[1]);
+    gl.bindBuffer(gl.ARRAY_BUFFER,lineBuf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(lv),gl.DYNAMIC_DRAW);
+    var la=gl.getAttribLocation(lineProg,'aPos'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la,3,gl.FLOAT,false,0,0); gl.drawArrays(gl.LINES,0,lv.length/3);
+    // relay ripples
+    if(ripples.length){ var rv=[]; for(i=0;i<ripples.length;i++){ var rn=nodes[ripples[i].x]; rv.push(rn.x,rn.y,ripples[i].age); }
+      gl.useProgram(ringProg); gl.uniform2f(gl.getUniformLocation(ringProg,'uS'),uS[0],uS[1]); gl.uniform1f(gl.getUniformLocation(ringProg,'uDPR'),DPR);
+      gl.bindBuffer(gl.ARRAY_BUFFER,ringBuf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(rv),gl.DYNAMIC_DRAW);
+      var ra=gl.getAttribLocation(ringProg,'aPos'); gl.enableVertexAttribArray(ra); gl.vertexAttribPointer(ra,2,gl.FLOAT,false,12,0);
+      var rg=gl.getAttribLocation(ringProg,'aAge'); gl.enableVertexAttribArray(rg); gl.vertexAttribPointer(rg,1,gl.FLOAT,false,12,8); gl.drawArrays(gl.POINTS,0,rv.length/3); }
+    // nodes
+    var nv=[]; for(i=0;i<N;i++)nv.push(nodes[i].x,nodes[i].y,nodes[i].s,nodes[i].flare);
+    gl.useProgram(nodeProg); gl.uniform2f(gl.getUniformLocation(nodeProg,'uS'),uS[0],uS[1]); gl.uniform1f(gl.getUniformLocation(nodeProg,'uDPR'),DPR);
+    gl.bindBuffer(gl.ARRAY_BUFFER,nodeBuf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(nv),gl.DYNAMIC_DRAW);
+    var np=gl.getAttribLocation(nodeProg,'aPos'); gl.enableVertexAttribArray(np); gl.vertexAttribPointer(np,2,gl.FLOAT,false,16,0);
+    var ns=gl.getAttribLocation(nodeProg,'aSB'); gl.enableVertexAttribArray(ns); gl.vertexAttribPointer(ns,2,gl.FLOAT,false,16,8); gl.drawArrays(gl.POINTS,0,N);
+    // packets
+    if(pk.length){ gl.useProgram(pkProg); gl.uniform2f(gl.getUniformLocation(pkProg,'uS'),uS[0],uS[1]); gl.uniform1f(gl.getUniformLocation(pkProg,'uDPR'),DPR);
+      gl.bindBuffer(gl.ARRAY_BUFFER,pkBuf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pk),gl.DYNAMIC_DRAW);
+      var pa=gl.getAttribLocation(pkProg,'aPos'); gl.enableVertexAttribArray(pa); gl.vertexAttribPointer(pa,2,gl.FLOAT,false,8,0); gl.drawArrays(gl.POINTS,0,pk.length/2); }
+    // position named-peer labels at their node's screen coords
+    var cw=canvas.clientWidth, ch=canvas.clientHeight;
+    for(var li=0;li<named.length;li++){ var pn=nodes[named[li]]; var sx=(pn.x/aspect*0.5+0.5)*cw, sy=(1-(pn.y*0.5+0.5))*ch;
+      labels[li].style.left=(sx+11)+'px'; labels[li].style.top=(sy-9)+'px'; labels[li].style.display='block'; }
+  }
+  function setLabels(on){ for(var li=0;li<labels.length;li++) labels[li].style.display=on?'block':'none'; }
+  return {init:init, frame:frame, setLabels:setLabels, cap:'A wired mesh of named peers — each with radio range; messages route multi-hop, nodes flare as they relay. No tower.'};
+})();
+
+/* ---------------- Concept 2: Signal Bloom ---------------- */
+var C2=(function(){
+  var prog, buf, count, uS, seed=77;
+  function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }
+  function init(){
+    var beacons=[[-0.75*1.6,0.25],[0.55*1.6,-0.05],[0.05*1.6,0.55],[-0.15*1.6,-0.5]];
+    var arr=[]; // bx,by,angle,seed,speed,kind
+    for(var bi=0;bi<beacons.length;bi++){ var b=beacons[bi];
+      arr.push(b[0],b[1],0,0,0,1); // core
+      var perBeacon=520;
+      for(var k=0;k<perBeacon;k++){ arr.push(b[0],b[1], rnd()*6.2831, rnd(), 0.09+rnd()*0.05, 0); }
+    }
+    for(var e=0;e<200;e++){ arr.push((rnd()*2-1)*1.7,(rnd()*2-1),0,rnd(),0,2); } // embers
+    count=arr.length/6;
+    buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);
+    prog=mkProg(
+      'attribute vec2 aB;attribute float aAng;attribute float aSeed;attribute float aSpd;attribute float aKind;'+
+      'uniform vec2 uS;uniform float uT;uniform float uDPR;varying vec3 vCol;varying float vA;'+
+      'void main(){ vec2 pos=aB; float a=1.0; float sz=1.0;'+
+      ' if(aKind<0.5){ float rad=fract(aSeed+uT*aSpd)*1.15; pos=aB+vec2(cos(aAng),sin(aAng))*rad; float life=1.0-rad/1.15; a=pow(max(life,0.0),1.4)*0.9; sz=0.7+life*0.7; vCol=mix(vec3(0.95,0.42,0.14),vec3(1.0,0.8,0.5),life*0.5);}'+
+      ' else if(aKind<1.5){ a=1.4; sz=3.2; vCol=vec3(1.0,0.8,0.5);} '+
+      ' else { pos.y=aB.y+mod(aSeed+uT*0.03,2.0)-1.0; pos.x=aB.x+sin(uT*0.2+aSeed*30.0)*0.05; a=0.16; sz=0.6; vCol=vec3(0.9,0.45,0.18);} '+
+      ' gl_Position=vec4(pos.x*uS.x,pos.y*uS.y,0.,1.); gl_PointSize=sz*9.0*uDPR; vA=a; }', PT_FRAG);
+  }
+  function frame(t){ uS=[1/aspect,1]; gl.viewport(0,0,W,H); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(prog);
+    gl.uniform2f(gl.getUniformLocation(prog,'uS'),uS[0],uS[1]); gl.uniform1f(gl.getUniformLocation(prog,'uT'),t); gl.uniform1f(gl.getUniformLocation(prog,'uDPR'),DPR);
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf); var st=24;
+    var names=['aB','aAng','aSeed','aSpd','aKind'], sizes=[2,1,1,1,1], off=[0,8,12,16,20];
+    for(var i=0;i<names.length;i++){ var l=gl.getAttribLocation(prog,names[i]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,sizes[i],gl.FLOAT,false,st,off[i]); }
+    gl.drawArrays(gl.POINTS,0,count); }
+  return {init:init, frame:frame, cap:'Beacons broadcast; wavefronts of signal propagate outward through the dark — the smoke signal.'};
+})();
+
+/* ---------------- Concept 3: Topo Ping ---------------- */
+var C3=(function(){
+  var prog, buf, count, uS, center=[0,0.02];
+  var fr=function(x){return x-Math.floor(x);};
+  function hash(px,py){ var ax=fr(px*127.1),ay=fr(py*311.7); var d=ax*(ax+34.5)+ay*(ay+34.5); ax+=d; ay+=d; return fr(ax*ay); }
+  function noise(px,py){ var ix=Math.floor(px),iy=Math.floor(py),fx=px-ix,fy=py-iy; var ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy);
+    var a=hash(ix,iy),b=hash(ix+1,iy),c=hash(ix,iy+1),d=hash(ix+1,iy+1); return (a*(1-ux)+b*ux)*(1-uy)+(c*(1-ux)+d*ux)*uy; }
+  function fbm(px,py){ var s=0,a=0.5,x=px,y=py; for(var i=0;i<4;i++){ s+=a*noise(x,y); var nx=1.6*x-1.2*y,ny=1.2*x+1.6*y; x=nx;y=ny; a*=0.5; } return s; }
+  function init(){
+    var arr=[]; var GX=360,GY=200;
+    for(var j=0;j<GY;j++)for(var i=0;i<GX;i++){ var x=(i/(GX-1)*2-1)*1.7, y=(j/(GY-1)*2-1);
+      var f=fbm(x*1.5+5.0,y*1.5+5.0); var cd=Math.abs(fr(f*7.0)-0.5)*2.0; var oc=Math.pow(cd,6.0);
+      if(oc<0.25)continue; arr.push(x,y,oc); }
+    count=arr.length/3; buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);
+    prog=mkProg(
+      'attribute vec2 aPos;attribute float aOC;uniform vec2 uS;uniform float uPing;uniform vec2 uCenter;uniform float uDPR;varying vec3 vCol;varying float vA;'+
+      'void main(){ float dp=distance(aPos,uCenter); float ring=exp(-pow((dp-uPing)/0.055,2.0));'+
+      ' float base=0.09*aOC; float lit=ring*aOC*1.3; float b=base+lit;'+
+      ' vCol=mix(vec3(0.85,0.38,0.13),vec3(1.0,0.78,0.45),clamp(b,0.0,1.0)); vA=clamp(b,0.0,1.0);'+
+      ' gl_Position=vec4(aPos.x*uS.x,aPos.y*uS.y,0.,1.); gl_PointSize=(0.55+ring*0.9)*6.5*uDPR; }', PT_FRAG);
+  }
+  function frame(t){ uS=[1/aspect,1]; var ping=fr(t*0.11)*1.25;
+    gl.viewport(0,0,W,H); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(prog);
+    gl.uniform2f(gl.getUniformLocation(prog,'uS'),uS[0],uS[1]); gl.uniform1f(gl.getUniformLocation(prog,'uPing'),ping);
+    gl.uniform2f(gl.getUniformLocation(prog,'uCenter'),center[0],center[1]); gl.uniform1f(gl.getUniformLocation(prog,'uDPR'),DPR);
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    var pa=gl.getAttribLocation(prog,'aPos'); gl.enableVertexAttribArray(pa); gl.vertexAttribPointer(pa,2,gl.FLOAT,false,12,0);
+    var pb=gl.getAttribLocation(prog,'aOC'); gl.enableVertexAttribArray(pb); gl.vertexAttribPointer(pb,1,gl.FLOAT,false,12,8);
+    gl.drawArrays(gl.POINTS,0,count); }
+  return {init:init, frame:frame, cap:'A live topographic map; a location ping sweeps outward and lights the terrain — navigation + signal.'};
+})();
+
+var scenes={1:C1,2:C2,3:C3}; var active=1;
+C1.init(); C2.init(); C3.init(); resize();
+var cap=document.getElementById('cap'); cap.textContent=C1.cap;
+Array.prototype.forEach.call(document.querySelectorAll('.bar button'),function(btn){
+  btn.addEventListener('click',function(){ active=+btn.getAttribute('data-c');
+    Array.prototype.forEach.call(document.querySelectorAll('.bar button'),function(b){b.classList.remove('on');}); btn.classList.add('on');
+    cap.textContent = active&&scenes[active]?scenes[active].cap:''; C1.setLabels(active===1); });
+});
+var start=performance.now();
+function loop(now){ requestAnimationFrame(loop);
+  mouse.x+=(mouse.tx-mouse.x)*0.05; mouse.y+=(mouse.ty-mouse.y)*0.05;
+  var t=(now-start)/1000;
+  if(active && scenes[active]){ scenes[active].frame(t); }
+  else { gl.viewport(0,0,W,H); gl.clear(gl.COLOR_BUFFER_BIT); }
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
