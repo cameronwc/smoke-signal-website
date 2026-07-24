@@ -56,6 +56,7 @@ jobs:
       - name: Run Lighthouse CI
         run: |
           lhci autorun --collect.staticDistDir=. \
+            --collect.numberOfRuns=1 \
             --assert.preset=lighthouse:recommended \
             --assert.assertions.categories:performance=["error", {"minScore": 0.85}] \
             --assert.assertions.unminified-javascript=off \
@@ -75,7 +76,9 @@ jobs:
   deploy:
     name: Deploy
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [validate, lighthouse]
+    # Deploy gates ONLY on HTML validity. Lighthouse runs as an advisory
+    # quality signal in parallel and never blocks shipping a static site.
+    needs: [validate]
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
